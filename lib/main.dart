@@ -54,6 +54,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
+  final TextEditingController usernameController = TextEditingController(); // NEW
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
@@ -110,11 +111,11 @@ class _LoginPageState extends State<LoginPage> {
 
   void _register() {
     if (_formKey.currentState!.validate()) {
+      final username = usernameController.text.trim();
       final email = emailController.text.trim();
       final password = passwordController.text.trim();
-      final username = email.split('@')[0];
 
-      // Check duplicate
+      // Check duplicate email
       final exists = users.any((u) => u.email == email);
       if (exists) {
         ScaffoldMessenger.of(context)
@@ -137,6 +138,7 @@ class _LoginPageState extends State<LoginPage> {
   void _logout() {
     setState(() {
       loggedInUser = null;
+      usernameController.clear();
       emailController.clear();
       passwordController.clear();
     });
@@ -189,6 +191,21 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // NEW: Username field
+                    TextFormField(
+                      controller: usernameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Username',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Enter a username';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
                     TextFormField(
                       controller: emailController,
                       decoration: const InputDecoration(
